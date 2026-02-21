@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     MAIL_PORT: int
     MAIL_USERNAME: str
     MAIL_PASSWORD: str
+    CLOUDINARY_CLOUD_NAME: str
+    CLOUDINARY_API_KEY: str
+    CLOUDINARY_API_SECRET: str
+    CLOUDINARY_FOLDER: str
 
     class Config:
         env_file = ".env"

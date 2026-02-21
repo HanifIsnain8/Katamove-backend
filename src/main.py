@@ -1,8 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from src.modules.auth import authRoute
 from src.common.exceptionHandler import httpExceptionHandler, validationExceptionHandler
 from src.config.database import db
+from src.modules.auth import authRoute
+from src.modules.news import newsRoute
 
 app = FastAPI()
 
@@ -24,3 +25,4 @@ async def root():
     return {"message": "Hello World"}
 
 app.include_router(authRoute.router)
+app.include_router(newsRoute.router)

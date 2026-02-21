@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from utils.jwt import verifyAccessToken
+from src.utils.jwt import verifyAccessToken
 from src.modules.auth.authRepository import authRepository
 
 security = HTTPBearer()
@@ -17,7 +17,7 @@ async def getCurrentUser(credentials: HTTPAuthorizationCredentials = Depends(sec
 
     return user
 
-async def getCurrentAdmin(currentUser = Depends(getCurrentUser)):
+async def requireAdmin(currentUser = Depends(getCurrentUser)):
     if currentUser.role != "ADMIN":
         raise HTTPException(status_code=403, detail="You do not have permission to access this resource.")
     return currentUser
