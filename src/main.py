@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from src.modules.auth import authRoute
+from src.common.exceptionHandler import httpExceptionHandler, validationExceptionHandler
 from src.config.database import db
 
 app = FastAPI()
@@ -11,6 +14,13 @@ async def startup():
 async def shutdown():
     await db.disconnect()
 
+
+app.add_exception_handler(HTTPException, httpExceptionHandler)
+app.add_exception_handler(RequestValidationError, validationExceptionHandler)
+
+
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
+
+app.include_router(authRoute.router)

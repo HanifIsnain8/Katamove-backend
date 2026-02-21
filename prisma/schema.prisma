@@ -19,7 +19,8 @@ model User {
   
   otp        String?   @db.VarChar(6)
   isVerified Boolean   @default(false)
-  otpCreatedAt DateTime? 
+  otpExpired DateTime? 
+  refreshToken String?   @unique @db.VarChar(255)
 
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
