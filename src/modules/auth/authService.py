@@ -1,16 +1,16 @@
 from fastapi import HTTPException
-from src.modules.auth .authRepository import authRepository
+from src.modules.auth .authRepository import AuthRepository
 from src.utils.mail import sendVerificationEmail
 from src.utils.otp import generateOtp, otpExpiry
 from src.utils.password import hashPassword, verifyPassword
 from datetime import datetime
 from src.utils.jwt import createAccessToken, createRefreshToken, verifyAccessToken
 
-class authService:
+class AuthService:
 
     async def register(data):
         try:
-            existing_user = await authRepository.getUserByEmail(data.email)
+            existing_user = await AuthRepository.getUserByEmail(data.email)
             if existing_user:
                 raise HTTPException(status_code=400, detail="Email already registered.")
             
@@ -18,7 +18,7 @@ class authService:
             otp = generateOtp()
             expired = otpExpiry()
 
-            user = await authRepository.createUser(data.name, data.email, hashedPassword, otp, expired)
+            user = await AuthRepository.createUser(data.name, data.email, hashedPassword, otp, expired)
             
             sendVerificationEmail(data.email, otp)
         except Exception as e:
@@ -26,7 +26,7 @@ class authService:
     
     async def login(data):
         try :
-            user = await authRepository.getUserByEmail(data.email)
+            user = await AuthRepository.getUserByEmail(data.email)
             if not user:
                 raise HTTPException(status_code=404, detail="User not found.")
             
@@ -38,7 +38,7 @@ class authService:
             
             accessToken = createAccessToken({"userId": user.userId, "role": user.role})
             refreshToken = createRefreshToken({"userId": user.userId, "role": user.role})
-            await authRepository.saveRefreshToken(user.userId, refreshToken)
+            await AuthRepository.saveRefreshToken(user.userId, refreshToken)
             
             return {"user": user, "accessToken": accessToken, "refreshToken": refreshToken}
         except Exception as e:
@@ -46,7 +46,7 @@ class authService:
 
     async def verifyEmail(data):
         try:
-            user = await authRepository.getUserByEmail(data.email)
+            user = await AuthRepository.getUserByEmail(data.email)
             if not user:
                 raise HTTPException(status_code=404, detail="User not found.")
             
@@ -56,13 +56,13 @@ class authService:
             if user.otpExpired < datetime.utcnow():
                 raise HTTPException(status_code=400, detail="OTP expired.")
             
-            await authRepository.verifyUserEmail(data.email)
+            await AuthRepository.verifyUserEmail(data.email)
         except Exception as e:
                 raise HTTPException(status_code=400, detail=str(e))
         
     async def resendVerificationEmail(data):
         try:
-            user = await authRepository.getUserByEmail(data.email)
+            user = await AuthRepository.getUserByEmail(data.email)
             if not user:
                 raise HTTPException(status_code=404, detail="User not found.")
             
@@ -72,7 +72,7 @@ class authService:
             otp = generateOtp()
             expired = otpExpiry()
 
-            await authRepository.updateUserOtp(data.email, otp, expired)
+            await AuthRepository.updateUserOtp(data.email, otp, expired)
             sendVerificationEmail(data.email, otp)
         except Exception as e:
                 raise HTTPException(status_code=400, detail=str(e))
@@ -80,7 +80,7 @@ class authService:
     async def refreshToken(data):
         try:
             refreshToken = verifyAccessToken(data.refreshToken)
-            savedToken = await authRepository.getRefreshToken(data.refreshToken)
+            savedToken = await AuthRepository.getRefreshToken(data.refreshToken)
             if not savedToken:
                 raise HTTPException(status_code=404, detail="Invalid refresh token.")
             
@@ -91,6 +91,6 @@ class authService:
         
     async def logout(data):
         try:
-            await authRepository.deleteRefreshToken(data.refreshToken)
+            await AuthRepository.deleteRefreshToken(data.refreshToken)
         except Exception as e:
                 raise HTTPException(status_code=400, detail=str(e))

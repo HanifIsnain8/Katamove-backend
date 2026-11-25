@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form
-from src.modules.news.newsController import newsController
+from src.modules.news.newsController import NewsController
 from src.modules.news.newsSchema import CreateNews, UpdateNews, NewsData
 from src.common.response import SuccessResponse
 from typing import List
@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import Depends
 from src.dependencies.authDependency import getCurrentUser, requireAdmin
 
-router = APIRouter(prefix="/api/news", tags=["News"])
+router = APIRouter(prefix="/news", tags=["News"])
 
 @router.post(
     "",
@@ -21,7 +21,7 @@ async def createNews(
     content: str = Form(...),
     image: UploadFile = File(None),
 ):
-    return await newsController.createNews(title, content, image)
+    return await NewsController.createNews(title, content, image)
 
 @router.get(
     "",
@@ -30,7 +30,7 @@ async def createNews(
     status_code=200
 )
 async def getAllNews():
-    return await newsController.getAllNews()
+    return await NewsController.getAllNews()
 
 @router.get(
     "/{newsId}",
@@ -39,7 +39,7 @@ async def getAllNews():
     status_code=200
 )
 async def getNewsById(newsId: UUID):
-    return await newsController.getNewsById(newsId)
+    return await NewsController.getNewsById(newsId)
 
 @router.put(
     "/{newsId}",
@@ -54,7 +54,7 @@ async def updateNews(
     content: str = Form(None),
     image: UploadFile = File(None)
 ):
-    return await newsController.updateNews(newsId, title, content, image)
+    return await NewsController.updateNews(newsId, title, content, image)
 
 @router.delete(
     "/{newsId}",
@@ -64,4 +64,4 @@ async def updateNews(
     dependencies=[Depends(requireAdmin)]
 )
 async def deleteNews(newsId: UUID):
-    return await newsController.deleteNews(newsId)
+    return await NewsController.deleteNews(newsId)

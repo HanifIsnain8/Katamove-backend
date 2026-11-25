@@ -2,7 +2,7 @@ import cloudinary.uploader
 from src.config.settings import settings
 
 ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"]
-MAX_IMAGE_SIZE = 5 * 1024 * 1024 
+MAX_IMAGE_SIZE = 2 * 1024 * 1024 
 
 async def uploadImage(file):
 
@@ -10,7 +10,7 @@ async def uploadImage(file):
         raise ValueError("Unsupported file type. Only JPEG and PNG are allowed.")
 
     if file.size > MAX_IMAGE_SIZE:
-        raise ValueError("File size exceeds the maximum limit of 5MB.")
+        raise ValueError("File size exceeds the maximum limit of 2MB.")
     
     await file.seek(0)
     

@@ -2,7 +2,7 @@ from src.config.database import db
 from datetime import datetime
 from uuid import UUID
 
-class newsRepository:
+class NewsRepository:
     
     async def createNews(data):
         news = await db.news.create(

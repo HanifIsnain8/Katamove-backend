@@ -3,7 +3,7 @@ from src.common.response import SuccessResponse
 from src.modules.auth.authSchema import LogoutRequest, RefreshTokenResponse, RegisterRequest,LoginRequest, LoginResponse, VerifyEmailRequest, ResendVerificationEmailRequest, RefreshTokenRequest
 from src.modules.auth.authController import authController
 
-router = APIRouter(prefix="/api/auth", tags=["Auth"])
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post(
     "/register",
@@ -58,3 +58,4 @@ async def refreshToken(payload: RefreshTokenRequest):
 )
 async def logout(payload: LogoutRequest):
     return await authController.logout(payload)
+    

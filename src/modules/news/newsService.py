@@ -1,10 +1,10 @@
 from fastapi import HTTPException, UploadFile
-from src.modules.news.newsRepository import newsRepository
+from src.modules.news.newsRepository import NewsRepository
 from uuid import UUID
 from src.utils.upload import uploadImage
 
-class newsService:
-    
+class NewsService:
+
     async def createNews(title: str, content: str, image: UploadFile):
         try:
             imageUrl = None
@@ -18,21 +18,21 @@ class newsService:
                 "imageUrl": imageUrl
             }
             
-            news = await newsRepository.createNews(data)
+            news = await NewsRepository.createNews(data)
             return news
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
     
     async def getAllNews():
         try:
-            newsList = await newsRepository.getAllNews()
+            newsList = await NewsRepository.getAllNews()
             return newsList
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
     
     async def getNewsById(newsId: UUID):
         try:
-            news = await newsRepository.getNewsById(newsId)
+            news = await NewsRepository.getNewsById(newsId)
             if not news:
                 raise HTTPException(status_code=404, detail="News not found.")
             return news
@@ -41,7 +41,7 @@ class newsService:
     
     async def updateNews(newsId: UUID, title: str, content: str, image: UploadFile):
         try:
-            existingNews = await newsRepository.getNewsById(newsId)
+            existingNews = await NewsRepository.getNewsById(newsId)
             if not existingNews:
                 raise HTTPException(status_code=404, detail="News not found.")
             
@@ -57,17 +57,17 @@ class newsService:
                 uploadResult = await uploadImage(image)
                 updatedData["imageUrl"] = uploadResult["url"]
             
-            updatedNews = await newsRepository.updateNews(newsId, updatedData)
+            updatedNews = await NewsRepository.updateNews(newsId, updatedData)
             return updatedNews
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
     
     async def deleteNews(newsId: UUID):
         try:
-            existingNews = await newsRepository.getNewsById(newsId)
+            existingNews = await NewsRepository.getNewsById(newsId)
             if not existingNews:
                 raise HTTPException(status_code=404, detail="News not found.")
             
-            await newsRepository.deleteNews(newsId)
+            await NewsRepository.deleteNews(newsId)
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))

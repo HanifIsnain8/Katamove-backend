@@ -1,6 +1,6 @@
 from src.config.database import db
 
-class authRepository:
+class AuthRepository:
     
     async def getUserByEmail(email: str):
         return await db.user.find_unique(where={"email": email})

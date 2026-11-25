@@ -10,35 +10,106 @@ datasource db {
 }
 
 model User {
-  userId     String    @id @default(uuid()) @db.Uuid
-  name       String    @db.VarChar(255)
-  email      String    @unique @db.VarChar(255)
-  password   String    @db.VarChar(255)
-  role       Role      @default(USER)
-  photoUrl   String?   @db.VarChar(255)
-  
-  otp        String?   @db.VarChar(6)
-  isVerified Boolean   @default(false)
-  otpExpired DateTime? 
+  userId   String  @id @default(uuid()) @db.Uuid
+  name     String  @db.VarChar(255)
+  email    String  @unique @db.VarChar(255)
+  password String  @db.VarChar(255)
+  role     Role    @default(USER)
+  photoUrl String? @db.VarChar(255)
+  belt     Belt    @default(WHITE)
+
+  otp          String?   @db.VarChar(6)
+  isVerified   Boolean   @default(false)
+  otpExpired   DateTime?
   refreshToken String?   @unique @db.VarChar(255)
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  deletedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("users")
 }
 
 model News {
-  newsId     String    @id @default(uuid()) @db.Uuid
-  title      String    @db.VarChar(255)
-  content    String    @db.Text
-  imageUrl   String?   @db.VarChar(255)
-  
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  deletedAt  DateTime?
+  newsId   String  @id @default(uuid()) @db.Uuid
+  title    String  @db.VarChar(255)
+  content  String  @db.Text
+  imageUrl String? @db.VarChar(255)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("news")
+}
+
+model Movement {
+  movementId   String       @id @default(uuid()) @db.Uuid
+  name         String       @db.VarChar(255)
+  movementType MovementType
+  description  String       @db.Text
+  videoUrl     String?      @db.VarChar(255)
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  deletedAt    DateTime?
+  ExamMovement ExamMovement[]
+
+  @@map("movements")
+}
+
+model Exam {
+  examId      String @id @default(uuid()) @db.Uuid
+  title       String @db.VarChar(255)
+  description String @db.Text
+  targetBelt  Belt   @default(YELLOW_ONE)
+
+  movements ExamMovement[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("exams")
+}
+
+model ExamMovement {
+  examMovementId String @id @default(uuid()) @db.Uuid
+  examId         String @db.Uuid
+  movementId     String @db.Uuid
+  instruction    String @db.VarChar(255)
+
+  exam     Exam     @relation(fields: [examId], references: [examId])
+  movement Movement @relation(fields: [movementId], references: [movementId])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([examId, movementId])
+  @@map("exam_movements")
 }
 
 enum Role {
   USER
   ADMIN
+}
+
+enum Belt {
+  WHITE
+  YELLOW_ONE
+  YELLOW_TWO
+  GREEN
+  BLUE_ONE
+  BLUE_TWO
+  BROWN_ONE
+  BROWN_TWO
+  BROWN_THREE
+  BLACK
+}
+
+enum MovementType {
+  KIHON
+  KATA
+  KUMITE
 }
